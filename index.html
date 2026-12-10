@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gerador de relatórios · Fono Cris França</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fafafa;
+    --card: #ffffff;
+    --raised: #f4f4f5;
+    --mesa: #efeeec;
+    --linha: rgba(23, 23, 23, 0.08);
+    --texto: #171717;
+    --texto-2: #525252;
+    --texto-3: #737373;
+    --azul: #1f5fa8;
+    --azul-escuro: #194d89;
+    --curva: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--texto);
+    font: 400 15px/22px Figtree, system-ui, sans-serif;
+  }
+  button, input, textarea { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--azul); outline-offset: 2px; }
+
+  .topo {
+    height: 64px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 32px;
+    border-bottom: 1px solid var(--linha);
+    background: var(--card);
+  }
+  .topo img { width: 40px; height: 32px; object-fit: cover; border-radius: 6px; }
+  .topo strong { font-weight: 500; font-size: 16px; }
+  .topo span { color: var(--texto-3); font-size: 14px; }
+
+  main {
+    display: grid;
+    grid-template-columns: minmax(360px, 5fr) 6fr;
+    gap: 32px;
+    align-items: start;
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 32px;
+  }
+
+  .editor {
+    position: sticky;
+    top: 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 24px;
+    background: var(--card);
+    border: 1px solid var(--linha);
+    border-radius: 16px;
+  }
+  .cabeca { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .cabeca label { font-weight: 500; font-size: 16px; }
+  .link {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--azul);
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .link:hover { text-decoration: underline; }
+  textarea {
+    width: 100%;
+    height: calc(100vh - 380px);
+    min-height: 280px;
+    padding: 12px 16px;
+    resize: vertical;
+    background: var(--raised);
+    border: 1px solid var(--linha);
+    border-radius: 8px;
+    font-size: 14px;
+    line-height: 22px;
+    transition: border-color 150ms var(--curva), background-color 150ms var(--curva);
+  }
+  textarea:focus { outline: none; background: var(--card); border-color: var(--azul); }
+  textarea::placeholder { color: var(--texto-3); }
+
+  details { font-size: 14px; color: var(--texto-2); }
+  summary { cursor: pointer; color: var(--texto-2); }
+  details ul { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 4px; }
+  code {
+    padding: 0 4px;
+    background: var(--raised);
+    border: 1px solid var(--linha);
+    border-radius: 4px;
+    font-size: 13px;
+  }
+
+  .opcao { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--texto-2); cursor: pointer; }
+  .opcao input { width: 16px; height: 16px; margin: 0; accent-color: var(--azul); }
+
+  .acao { display: flex; flex-direction: column; gap: 8px; padding-top: 16px; border-top: 1px solid var(--linha); }
+  .baixar {
+    height: 48px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--azul);
+    color: #fff;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 150ms var(--curva), transform 120ms var(--curva);
+  }
+  .baixar:hover { background: var(--azul-escuro); }
+  .baixar:active { transform: scale(0.98); }
+  .baixar:disabled { background: var(--raised); color: var(--texto-3); cursor: not-allowed; transform: none; }
+  .arquivo { font-size: 13px; color: var(--texto-3); overflow-wrap: anywhere; min-height: 20px; }
+
+  .mesa {
+    padding: 32px;
+    background: var(--mesa);
+    border-radius: 16px;
+  }
+  .nota { margin: 0 auto 16px; max-width: 640px; font-size: 13px; color: var(--texto-3); }
+
+  /* A folha usa pontos do PDF: 1pt = 1/595 da largura de uma A4 */
+  .folha-caixa { max-width: 640px; margin: 0 auto; container-type: inline-size; }
+  .folha {
+    --pt: calc(100cqw / 595);
+    min-height: calc(842 * var(--pt));
+    padding: calc(28.35 * var(--pt)) calc(65 * var(--pt)) calc(48 * var(--pt));
+    background: #fff;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06), 0 0 0 1px var(--linha);
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: calc(11 * var(--pt));
+    line-height: 1.35;
+    color: #000;
+  }
+  .folha .timbre { display: block; width: calc(96.4 * var(--pt)); margin: 0 auto; }
+  .folha hr {
+    margin: calc(8.5 * var(--pt)) calc(-8.3 * var(--pt)) calc(18 * var(--pt));
+    border: 0;
+    border-top: max(1px, calc(1 * var(--pt))) solid var(--azul);
+  }
+  .folha h1 { margin: 0 0 calc(12 * var(--pt)); font-size: calc(14 * var(--pt)); color: var(--azul); text-align: center; }
+  .folha h2 { margin: calc(8 * var(--pt)) 0 calc(1 * var(--pt)); font-size: calc(11.5 * var(--pt)); color: var(--azul); }
+  .folha p { margin: 0 0 calc(4 * var(--pt)); text-align: justify; }
+  .folha p.campo { margin-bottom: calc(7 * var(--pt)); text-align: left; }
+  .folha ul { margin: 0 0 calc(4 * var(--pt)); padding-left: calc(14 * var(--pt)); text-align: justify; }
+  .folha li { margin-bottom: calc(4 * var(--pt)); }
+  .folha .assina { margin-top: calc(48 * var(--pt)); text-align: center; }
+  .folha .assina .local { text-align: left; margin-bottom: calc(40 * var(--pt)); }
+  .folha .assina small { display: block; font-size: calc(8.5 * var(--pt)); color: #808080; }
+  .folha .vazia { margin-top: calc(48 * var(--pt)); text-align: center; color: #808080; font-family: Figtree, system-ui, sans-serif; }
+
+  @media (max-width: 900px) {
+    .topo { padding: 0 16px; }
+    .topo span { display: none; }
+    main { grid-template-columns: minmax(0, 1fr); gap: 24px; padding: 16px; }
+    .editor { position: static; padding: 16px; }
+    textarea { height: 320px; }
+    .mesa { padding: 12px; }
+  }
+</style>
+</head>
+<body>
+<header class="topo">
+  <img id="marca" alt="">
+  <strong>Gerador de relatórios</strong>
+  <span>Fono Cris França</span>
+</header>
+
+<main>
+  <section class="editor">
+    <div class="cabeca">
+      <label for="texto">Texto do relatório</label>
+      <button type="button" class="link" id="exemplo">Ver um exemplo</button>
+    </div>
+    <textarea id="texto" spellcheck="true" placeholder="Cole aqui o texto final, começando pelo título"></textarea>
+    <details>
+      <summary>Como o texto é formatado</summary>
+      <ul>
+        <li>A primeira linha vira o título azul</li>
+        <li><code>1. Histórico clínico</code> vira título de seção</li>
+        <li><code>Paciente: Maria</code> deixa o rótulo em negrito</li>
+        <li>Linhas que começam com <code>•</code> ou <code>-</code> viram lista</li>
+        <li>Cada linha é um parágrafo. A assinatura entra sozinha no final</li>
+      </ul>
+    </details>
+    <label class="opcao"><input type="checkbox" id="local"> Incluir local e data e “Assinatura e carimbo”</label>
+    <div class="acao">
+      <button type="button" class="baixar" id="baixar" disabled>Baixar PDF</button>
+      <div class="arquivo" id="arquivo" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section class="mesa" aria-label="Prévia do relatório">
+    <p class="nota">Prévia. No PDF o texto é dividido em páginas A4, com o timbre e o número da página em cada uma</p>
+    <div class="folha-caixa">
+      <article class="folha">
+        <img class="timbre" id="timbre" alt="Fono Cris França">
+        <hr>
+        <div id="corpo"></div>
+      </article>
+    </div>
+  </section>
+</main>
+
+<script src="logo.js"></script>
+<script src="vendor/pdfmake.min.js"></script>
+<script src="vendor/Helvetica.js"></script>
+<script src="relatorio.js"></script>
+<script>
+  // Tudo acontece neste navegador: o texto do relatório não é enviado nem guardado em lugar nenhum.
+  pdfMake.setUrlAccessPolicy(() => false);
+  const $ = (id) => document.getElementById(id);
+  const campo = $('texto'), local = $('local'), corpo = $('corpo');
+  $('marca').src = $('timbre').src = LOGO;
+
+  const EXEMPLO = `RELATÓRIO DE AVALIAÇÃO FONOAUDIOLÓGICA
+Paciente: Ana Exemplo de Souza
+Data de nascimento: 15/03/2019
+Idade: 7 anos
+
+1. Queixa
+Responsáveis relatam trocas na fala e dificuldade para ser compreendida por pessoas de fora da família.
+
+2. Avaliação
+A avaliação foi realizada em três sessões, por meio de observação clínica, entrevista com os responsáveis e atividades lúdicas.
+• Linguagem compreensiva adequada para a idade.
+• Trocas fonológicas na produção dos sons /r/ e /l/.
+• Motricidade orofacial sem alterações aparentes.
+
+3. Conduta
+Recomenda-se acompanhamento fonoaudiológico semanal, com orientação familiar e reavaliação em seis meses.`;
+
+  function el(tag, filhos, classe) {
+    const e = document.createElement(tag);
+    if (classe) e.className = classe;
+    e.append(...[].concat(filhos));
+    return e;
+  }
+
+  function texto(b) {
+    return b.rotulo ? [el('b', b.rotulo + ': '), b.texto] : b.texto;
+  }
+
+  function render() {
+    const doc = Relatorio.parse(campo.value);
+    const vazio = !doc.titulo;
+    corpo.replaceChildren();
+    $('baixar').disabled = vazio;
+    $('arquivo').textContent = vazio ? '' : Relatorio.nomeArquivo(doc);
+    if (vazio) return corpo.append(el('p', 'Cole o texto ao lado para ver o relatório aqui', 'vazia'));
+
+    corpo.append(el('h1', doc.titulo));
+    let lista = null;
+    for (const b of doc.blocos) {
+      if (b.tipo === 'item') {
+        if (!lista) corpo.append((lista = el('ul', [])));
+        lista.append(el('li', b.texto));
+        continue;
+      }
+      lista = null;
+      corpo.append(b.tipo === 'secao' ? el('h2', b.texto) : el('p', texto(b), b.tipo));
+    }
+    const assina = el('div', [], 'assina');
+    if (local.checked) assina.append(el('p', 'Local e data: ______________________________', 'local'));
+    assina.append(el('div', '________________________________________'), el('div', 'Fonoaudióloga Cris França'), el('div', 'CRFª 10200'));
+    if (local.checked) assina.append(el('small', 'Assinatura e carimbo'));
+    corpo.append(assina);
+  }
+
+  $('baixar').addEventListener('click', () => {
+    const doc = Relatorio.parse(campo.value);
+    pdfMake.createPdf(Relatorio.docDefinition(doc, { localData: local.checked }, LOGO)).download(Relatorio.nomeArquivo(doc));
+  });
+  $('exemplo').addEventListener('click', () => {
+    if (campo.value.trim() && !confirm('Substituir o texto atual pelo exemplo?')) return;
+    campo.value = EXEMPLO;
+    render();
+    campo.focus();
+  });
+  campo.addEventListener('input', render);
+  local.addEventListener('change', render);
+  render();
+</script>
+</body>
+</html>
